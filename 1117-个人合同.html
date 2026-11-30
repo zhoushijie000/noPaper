@@ -98,19 +98,13 @@ dialog footer { display: flex; gap: 12px; justify-content: flex-end; margin-top:
 .edit-information { flex: none; color: #2879df; font-size: 13px; padding: 5px 0 }
 
 #idKeyboard { position: fixed; top: auto; bottom: 0; margin: 0 auto; width: min(100%,480px); max-width: 100%; max-height: 90dvh; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: #f3f6fa; overscroll-behavior: contain }
-.keyboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px }
-.keyboard-header h2 { margin: 0; color: #253b59; font-size: 17px }
+.keyboard-header { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 15px }
 .keyboard-done { color: #2879df; font-size: 16px; padding: 5px 8px }
-.keyboard-value { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; margin-bottom: 14px; padding: 12px; background: white; border: 1px solid #dce6f2; border-radius: 9px }
-.keyboard-value output { min-width: 0; color: #253b59; font-size: 18px; letter-spacing: .7px; overflow-wrap: anywhere }
-.keyboard-value output:empty::before { content: '请输入18位身份证号'; color: #a0acbc; font-size: 14px; letter-spacing: 0 }
-.keyboard-count { flex: none; font-size: 12px; color: #8897aa }
 .keyboard-keys { display: grid; grid-template-columns: repeat(3,1fr); gap: 9px }
 .keyboard-key { height: clamp(40px,7dvh,54px); border-radius: 9px; background: white; box-shadow: 0 1px 1px #233d6010; color: #253b59; font: 25px/1 Arial,sans-serif; touch-action: manipulation; user-select: none }
 .keyboard-key:active { background: #dceaff }
 .keyboard-key:disabled { color: #a8b2c1 }
 .keyboard-key[data-key=delete] { font-size: 15px; font-family: inherit; background: #e4ebf4 }
-@media (max-width:350px) { .keyboard-value output { font-size: 16px; letter-spacing: 0 } }
 </style>
 </head>
 <body>
@@ -164,9 +158,8 @@ dialog footer { display: flex; gap: 12px; justify-content: flex-end; margin-top:
 <button class="batch" id="batch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-3M9 16l1-4 8-8 3 3-8 8-4 1Z"/></svg>批量签署</button>
 </section>
 </main>
-<dialog id="idKeyboard" aria-labelledby="idKeyboardTitle">
-<div class="keyboard-header"><h2 id="idKeyboardTitle">输入身份证号</h2><button type="button" class="keyboard-done" id="finishIdInput">完成</button></div>
-<div class="keyboard-value"><output id="idKeyboardValue" aria-label="已输入的身份证号"></output><span class="keyboard-count" id="idKeyboardCount" aria-live="polite">0/18</span></div>
+<dialog id="idKeyboard" aria-label="身份证号键盘">
+<div class="keyboard-header"><button type="button" class="keyboard-done" id="finishIdInput">完成</button></div>
 <div class="keyboard-keys" id="idKeyboardKeys" aria-label="身份证号键盘"></div>
 </dialog>
 <dialog id="panel" aria-labelledby="heading"><h2 id="heading"></h2><p id="message"></p><div id="choices"></div><footer><button id="closeDialog">关闭</button><button class="primary" id="approve" hidden>模拟签署</button></footer></dialog>
@@ -301,8 +294,6 @@ function configureIdInput() {
 }
 function updateIdKeyboard() {
   const value = el('userIdNumber').value;
-  el('idKeyboardValue').textContent = value;
-  el('idKeyboardCount').textContent = value.length + '/18';
   for (const button of el('idKeyboardKeys').children) {
     button.disabled = button.dataset.key === 'delete' ? !value.length : value.length >= 18;
   }
@@ -368,7 +359,6 @@ el('verificationForm').onsubmit = event => {
   // Prototype format validation only. Production requires server-side verification.
   owner = el('userName').value.trim();
   el('userIdNumber').value = '';
-  el('idKeyboardValue').textContent = '';
   for (const key of Object.keys(contractLists)) delete contractLists[key];
   contracts = [];
   activeOrganization = null;
